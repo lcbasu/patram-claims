@@ -1,0 +1,151 @@
+1
+00:00:00,000 --> 00:00:00,500
+[calm piano music]
+
+2
+00:00:00,600 --> 00:00:12,950
+When someone dies,
+
+3
+00:00:02,200 --> 00:00:12,950
+a family member has to claim the money in their bank account.
+
+4
+00:00:05,000 --> 00:00:12,950
+Claim form
+Death certificate
+Claimant's ID
+
+5
+00:00:07,000 --> 00:00:12,950
+For a nominee, that is all RBI's 2025 Directions ask for (para 9).
+The bank must settle within 15 days of complete papers (para 31).
+
+6
+00:00:13,400 --> 00:00:24,950
+Today a clerk checks each paper against the others, by eye.
+
+7
+00:00:15,500 --> 00:00:24,950
+Synthetic sample documents, case C01. Every person, bank and number is invented.
+
+8
+00:00:17,600 --> 00:00:24,950
+No nominee on record. An account number one digit off. The wrong certificate uploaded.Each one is another trip to the branch.
+
+9
+00:00:25,200 --> 00:00:31,950
+Paperwork on autopilot
+
+10
+00:00:26,400 --> 00:00:31,950
+A bank-claim check built on Patram 1.5
+
+11
+00:00:27,400 --> 00:00:31,950
+Patram Innovision Hackathon · Track 1 · BharatGen Playground, no code
+
+12
+00:00:33,000 --> 00:00:38,350
+One Patram step reads the whole claim packet.
+
+13
+00:00:38,800 --> 00:00:44,150
+Fourteen code checks compare what it read. They cost nothing.
+
+14
+00:00:44,600 --> 00:00:50,550
+A computed Route sends each claim one of four ways.
+
+15
+00:00:51,000 --> 00:00:55,950
+A claims officer sees only the claims that need a person.
+
+16
+00:00:56,200 --> 00:01:05,950
+Patram is asked for judgements, not only text.
+
+17
+00:00:57,000 --> 00:01:05,950
+Field hints, word for word, from workflow/deceased-claim-final.json
+
+18
+00:01:06,200 --> 00:01:16,950
+Patram's 32K context could not hold four full pages.
+
+19
+00:01:09,600 --> 00:01:16,950
+So each packet becomes one sheet.
+
+20
+00:01:12,000 --> 00:01:16,950
+When a large sheet hit a server 502 twice, we re-ran it at 85% scale.
+
+21
+00:01:17,200 --> 00:01:28,950
+19 synthetic claims. Expected outcome written first.
+
+22
+00:01:20,500 --> 00:01:28,950
+7 approve · 3 request a document · 6 reject · 3 human review. Committed in git (6d73037) before any run.
+
+23
+00:01:29,400 --> 00:01:39,950
+C01 · a clean claim
+
+24
+00:01:40,400 --> 00:01:48,350
+P09 · the form ticks "death certificate enclosed". There is none.
+
+25
+00:01:43,000 --> 00:01:48,350
+v2 believed the tick. Final rule for Patram: a tick saying enclosed does not count.
+
+26
+00:01:48,800 --> 00:01:57,350
+P11 · the son signs as nominee. The nominee is his mother.
+
+27
+00:01:51,600 --> 00:01:57,350
+Patram's own judgement said Kiran is Meena. A strict name check in code caught it, so that check stays.
+
+28
+00:01:57,800 --> 00:02:06,950
+P16 · a birth certificate where the death certificate should be.
+
+29
+00:02:00,800 --> 00:02:06,950
+Likely a mis-upload. No rule should guess; a person should call the family.
+
+30
+00:02:07,200 --> 00:02:21,950
+v2 baseline: 14 of 19. Final: 18 of 19.
+
+31
+00:02:15,600 --> 00:02:21,950
+Per outcome, final run: approve 7/7 found (7 of 8 approvals right) · request 3/3 · reject 5/6 · human review 3/3.
+
+32
+00:02:22,200 --> 00:02:35,950
+The miss, P15: Ramesh on the passbook, Rajesh on the death certificate.
+
+33
+00:02:25,400 --> 00:02:35,950
+Patram read both names correctly, then judged them the same person. Approved.
+
+34
+00:02:29,000 --> 00:02:35,950
+Next, not yet tested: look up the registration number on the Civil Registration System, or add a stricter first-name rule that still allows "S." and Laxmi/Lakshmi.
+
+35
+00:02:36,200 --> 00:02:42,950
+Tell the family what is missing
+on the first visit.
+
+36
+00:02:38,000 --> 00:02:42,950
+Workflow JSON · 19 cases with expected outcomes · results for both runs · write-up
+
+37
+00:02:38,600 --> 00:02:42,950
+All documents are synthetic. Original synthesized music. No voiceover. · Lokesh Basu

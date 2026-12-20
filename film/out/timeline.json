@@ -1,0 +1,243 @@
+{
+ "total": 163,
+ "scenes": {
+  "open": [
+   0,
+   13
+  ],
+  "clerk": [
+   12.8,
+   25
+  ],
+  "title": [
+   24.8,
+   32
+  ],
+  "flow": [
+   31.8,
+   56
+  ],
+  "json": [
+   55.8,
+   66
+  ],
+  "sheet": [
+   65.8,
+   77
+  ],
+  "tests": [
+   76.8,
+   89
+  ],
+  "c01": [
+   88.8,
+   100
+  ],
+  "p09": [
+   99.8,
+   108.4
+  ],
+  "p11": [
+   108.2,
+   117.4
+  ],
+  "p16": [
+   117.2,
+   127
+  ],
+  "results": [
+   126.8,
+   142
+  ],
+  "miss": [
+   141.8,
+   156
+  ],
+  "close": [
+   155.8,
+   163
+  ]
+ },
+ "caps": [
+  [
+   0.6,
+   13,
+   "When someone dies,"
+  ],
+  [
+   2.2,
+   13,
+   "a family member has to claim the money in their bank account."
+  ],
+  [
+   5,
+   13,
+   "Claim form\nDeath certificate\nClaimant's ID"
+  ],
+  [
+   7,
+   13,
+   "For a nominee, that is all RBI's 2025 Directions ask for (para 9).\nThe bank must settle within 15 days of complete papers (para 31)."
+  ],
+  [
+   13.4,
+   25,
+   "Today a clerk checks each paper against the others, by eye."
+  ],
+  [
+   15.5,
+   25,
+   "Synthetic sample documents, case C01. Every person, bank and number is invented."
+  ],
+  [
+   17.6,
+   25,
+   "No nominee on record. An account number one digit off. The wrong certificate uploaded.Each one is another trip to the branch."
+  ],
+  [
+   25.2,
+   32,
+   "Paperwork on autopilot"
+  ],
+  [
+   26.4,
+   32,
+   "A bank-claim check built on Patram 1.5"
+  ],
+  [
+   27.4,
+   32,
+   "Patram Innovision Hackathon · Track 1 · BharatGen Playground, no code"
+  ],
+  [
+   33,
+   38.4,
+   "One Patram step reads the whole claim packet."
+  ],
+  [
+   38.8,
+   44.2,
+   "Fourteen code checks compare what it read. They cost nothing."
+  ],
+  [
+   44.6,
+   50.6,
+   "A computed Route sends each claim one of four ways."
+  ],
+  [
+   51,
+   56,
+   "A claims officer sees only the claims that need a person."
+  ],
+  [
+   56.2,
+   66,
+   "Patram is asked for judgements, not only text."
+  ],
+  [
+   57,
+   66,
+   "Field hints, word for word, from workflow/deceased-claim-final.json"
+  ],
+  [
+   66.2,
+   77,
+   "Patram's 32K context could not hold four full pages."
+  ],
+  [
+   69.6,
+   77,
+   "So each packet becomes one sheet."
+  ],
+  [
+   72,
+   77,
+   "When a large sheet hit a server 502 twice, we re-ran it at 85% scale."
+  ],
+  [
+   77.2,
+   89,
+   "19 synthetic claims. Expected outcome written first."
+  ],
+  [
+   80.5,
+   89,
+   "7 approve · 3 request a document · 6 reject · 3 human review. Committed in git (6d73037) before any run."
+  ],
+  [
+   89.4,
+   100,
+   "C01 · a clean claim"
+  ],
+  [
+   100.4,
+   108.4,
+   "P09 · the form ticks \"death certificate enclosed\". There is none."
+  ],
+  [
+   103,
+   108.4,
+   "v2 believed the tick. Final rule for Patram: a tick saying enclosed does not count."
+  ],
+  [
+   108.8,
+   117.4,
+   "P11 · the son signs as nominee. The nominee is his mother."
+  ],
+  [
+   111.6,
+   117.4,
+   "Patram's own judgement said Kiran is Meena. A strict name check in code caught it, so that check stays."
+  ],
+  [
+   117.8,
+   127,
+   "P16 · a birth certificate where the death certificate should be."
+  ],
+  [
+   120.8,
+   127,
+   "Likely a mis-upload. No rule should guess; a person should call the family."
+  ],
+  [
+   127.2,
+   142,
+   "v2 baseline: 14 of 19. Final: 18 of 19."
+  ],
+  [
+   135.6,
+   142,
+   "Per outcome, final run: approve 7/7 found (7 of 8 approvals right) · request 3/3 · reject 5/6 · human review 3/3."
+  ],
+  [
+   142.2,
+   156,
+   "The miss, P15: Ramesh on the passbook, Rajesh on the death certificate."
+  ],
+  [
+   145.4,
+   156,
+   "Patram read both names correctly, then judged them the same person. Approved."
+  ],
+  [
+   149,
+   156,
+   "Next, not yet tested: look up the registration number on the Civil Registration System, or add a stricter first-name rule that still allows \"S.\" and Laxmi/Lakshmi."
+  ],
+  [
+   156.2,
+   163,
+   "Tell the family what is missing\non the first visit."
+  ],
+  [
+   158,
+   163,
+   "Workflow JSON · 19 cases with expected outcomes · results for both runs · write-up"
+  ],
+  [
+   158.6,
+   163,
+   "All documents are synthetic. Original synthesized music. No voiceover. · Lokesh Basu"
+  ]
+ ]
+}

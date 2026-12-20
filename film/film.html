@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Paperwork on autopilot · film</title>
+<style>
+@font-face { font-family: "Fraunces"; font-weight: 400; src: url(fonts/fraunces-latin-400-normal.woff2); }
+@font-face { font-family: "Fraunces"; font-weight: 600; src: url(fonts/fraunces-latin-600-normal.woff2); }
+@font-face { font-family: "Fraunces"; font-weight: 400; font-style: italic; src: url(fonts/fraunces-latin-400-italic.woff2); }
+:root {
+  --paper: #f4f1ea; --deep: #e8e2d4; --card: #fffdf8; --ink: #1d1a14; --soft: #4a4437; --mute: #756d5d; --line: #dcd4c2;
+  --accent: #23507a; --good: #1d7446; --good-bg: #dcefe2; --warn: #9a5f07; --warn-bg: #f7ead0; --bad: #b0372b; --bad-bg: #f6e0dc;
+  --hr: #5b3f8c; --hr-bg: #e9e1f4; --serif: "Fraunces", Georgia, serif; --sans: "Avenir Next", system-ui, sans-serif; --mono: "SF Mono", Menlo, monospace;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--paper); }
+body { color: var(--ink); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+#stage { position: absolute; inset: 0; overflow: hidden; }
+.layer { position: absolute; inset: 0; opacity: 0; display: none; }
+.ln, .arr, .cap, .sub { opacity: 0; will-change: opacity, transform; }
+.grain { position: absolute; inset: 0; pointer-events: none; z-index: 50; opacity: .06; mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .3  0 0 0 0 .25  0 0 0 0 .18  0 0 0 1 0'/></filter><rect width='300' height='300' filter='url(%23n)'/></svg>"); }
+.vignette { position: absolute; inset: 0; pointer-events: none; z-index: 49; background: radial-gradient(ellipse at 50% 45%, transparent 58%, rgba(110,90,60,.14) 100%); }
+
+.center { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.big { font-family: var(--serif); font-weight: 600; font-size: 92px; line-height: 1.08; letter-spacing: -.01em; }
+.mid { font-family: var(--serif); font-size: 58px; line-height: 1.2; color: var(--soft); }
+.note { font-size: 25px; line-height: 1.5; color: var(--mute); }
+.cap { position: absolute; font-family: var(--serif); font-weight: 600; font-size: 56px; line-height: 1.16; letter-spacing: -.005em; }
+.cap em, .big em { font-style: normal; color: var(--accent); }
+.sub { position: absolute; font-size: 29px; line-height: 1.42; color: var(--soft); font-weight: 500; }
+.sub b { color: var(--ink); }
+.src { position: absolute; left: 140px; bottom: 54px; font-size: 21px; color: var(--mute); }
+.src code, .note code { font-family: var(--mono); font-size: .9em; }
+.kick { position: absolute; left: 140px; top: 120px; font-size: 24px; letter-spacing: .02em; color: var(--accent); font-weight: 600; }
+
+.pill { display: inline-block; padding: 6px 22px; border-radius: 999px; font-weight: 600; font-size: 30px; white-space: nowrap; }
+.o-A { background: var(--good-bg); color: var(--good); } .o-Q { background: var(--warn-bg); color: var(--warn); }
+.o-R { background: var(--bad-bg); color: var(--bad); } .o-H { background: var(--hr-bg); color: var(--hr); }
+
+.doc { position: absolute; background: var(--card); border-radius: 6px; box-shadow: 0 1px 0 var(--line), 0 30px 50px -30px rgba(80,60,30,.55); overflow: hidden; }
+.doc img { display: block; width: 100%; }
+.frame { position: absolute; overflow: hidden; border-radius: 18px; background: #e9e6df; box-shadow: 0 0 0 1.5px var(--line), 0 40px 70px -40px rgba(80,60,30,.6); }
+.frame img { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.hl { position: absolute; border: 4px solid var(--bad); border-radius: 10px; opacity: 0; box-shadow: 0 0 0 9999px rgba(29,26,20,.0); }
+.chips { display: flex; gap: 22px; margin-top: 46px; }
+.chip { background: var(--card); border-radius: 14px; padding: 18px 30px; font-size: 32px; font-weight: 600; box-shadow: 0 0 0 1.5px var(--line), 0 20px 30px -24px rgba(80,60,30,.5); }
+
+/* workflow diagram */
+.node { position: absolute; background: var(--card); border-radius: 18px; padding: 22px 26px; box-shadow: 0 0 0 1.5px var(--line), 0 24px 40px -30px rgba(80,60,30,.6); }
+.node h4 { font-family: var(--serif); font-weight: 600; font-size: 33px; line-height: 1.12; }
+.node p { font-size: 22px; line-height: 1.38; color: var(--soft); margin-top: 6px; }
+.node .cost { display: inline-block; margin-top: 10px; font-size: 20px; font-weight: 600; padding: 3px 12px; border-radius: 8px; background: var(--deep); color: var(--soft); }
+.node.patram { background: #e6eef7; box-shadow: 0 0 0 2px #9db7da, 0 24px 40px -30px rgba(30,60,100,.5); }
+.node.patram .cost { background: #cfdcee; color: var(--accent); }
+.node.out { padding: 14px 22px; border-radius: 14px; }
+.node.out h4 { font-size: 27px; font-family: var(--sans); font-weight: 650; }
+.diamond { position: absolute; width: 150px; height: 150px; transform-origin: 50% 50%; }
+.diamond::before { content: ""; position: absolute; inset: 18px; background: var(--card); transform: rotate(45deg); border-radius: 14px; box-shadow: 0 0 0 1.5px var(--line), 0 24px 40px -30px rgba(80,60,30,.6); }
+.diamond span { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: var(--serif); font-weight: 600; font-size: 30px; }
+.arr { position: absolute; height: 3px; background: var(--mute); transform-origin: 0 50%; }
+.arr::after { content: ""; position: absolute; right: -2px; top: -7px; border-left: 16px solid var(--mute); border-top: 8.5px solid transparent; border-bottom: 8.5px solid transparent; }
+.lab { position: absolute; font-size: 19px; font-weight: 600; color: var(--mute); letter-spacing: .02em; }
+
+/* json card */
+.json { position: absolute; left: 140px; top: 330px; width: 1640px; background: #1f2430; color: #d9dee8; border-radius: 20px; padding: 34px 44px; font-family: var(--mono); font-size: 25px; line-height: 1.6; box-shadow: 0 40px 70px -40px rgba(20,30,50,.7); }
+.json .k { color: #9fd3a8; } .json .s { color: #f0c98a; } .json .p { color: #8d96a8; }
+.json div { opacity: 0; }
+
+/* tests grid */
+.tile { position: absolute; width: 300px; height: 118px; border-radius: 14px; background: var(--card); box-shadow: 0 0 0 1.5px var(--line), 0 16px 28px -22px rgba(80,60,30,.5); padding: 14px 18px; }
+.tile .id { font-family: var(--mono); font-size: 22px; color: var(--mute); }
+.tile .d { font-size: 20px; line-height: 1.3; color: var(--ink); margin-top: 4px; font-weight: 500; }
+.tile .o { position: absolute; right: 14px; top: 12px; font-size: 16px; padding: 2px 10px; border-radius: 999px; font-weight: 650; }
+
+/* checks */
+.checks { position: absolute; left: 1050px; top: 205px; width: 760px; }
+.chk { display: flex; align-items: center; gap: 16px; font-size: 25px; line-height: 1; padding: 9px 0; border-bottom: 1px solid var(--line); opacity: 0; }
+.chk i { font-style: normal; width: 30px; height: 30px; border-radius: 50%; background: var(--good); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 19px; font-weight: 700; flex: none; }
+.chk.route { border-bottom: none; padding-top: 18px; font-weight: 600; }
+.chk.route i { background: var(--accent); }
+
+/* results */
+.bars { position: absolute; left: 140px; top: 330px; width: 900px; }
+.brow { margin-bottom: 44px; }
+.brow .lbl { font-size: 28px; font-weight: 600; color: var(--soft); margin-bottom: 12px; display: flex; justify-content: space-between; }
+.brow .lbl b { font-family: var(--serif); font-size: 46px; color: var(--ink); }
+.track { height: 34px; border-radius: 10px; background: var(--deep); position: relative; overflow: hidden; }
+.fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 10px; }
+.mx { position: absolute; left: 1140px; top: 330px; border-collapse: collapse; font-size: 24px; }
+.mx th { font-weight: 600; color: var(--mute); font-size: 19px; padding: 6px 12px; text-align: center; }
+.mx th.r { text-align: left; }
+.mx td { width: 132px; height: 84px; text-align: center; font-family: var(--serif); font-weight: 600; font-size: 40px; border: 2px solid var(--paper); background: var(--card); }
+.mx td.r { width: auto; text-align: left; font-family: var(--sans); font-size: 22px; font-weight: 600; color: var(--soft); background: none; padding-right: 16px; }
+.mx td.ok { background: var(--good-bg); color: var(--good); } .mx td.no { background: var(--bad-bg); color: var(--bad); } .mx td.z { color: #c9c1b0; }
+</style>
+</head>
+<body>
+<div id="stage">
+
+  <!-- 1 open -->
+  <div class="layer center" id="s-open" data-a="0" data-b="13">
+    <div class="big ln" data-in="0.6">When someone dies,</div>
+    <div class="mid ln" data-in="2.2" style="margin-top: 16px">a family member has to claim the money in their bank account.</div>
+    <div class="chips ln" data-in="5.0">
+      <div class="chip">Claim form</div><div class="chip">Death certificate</div><div class="chip">Claimant's ID</div>
+    </div>
+    <div class="note ln" data-in="7.0" style="margin-top: 44px; max-width: 1400px">For a nominee, that is all RBI's 2025 Directions ask for (para 9).<br>The bank must settle within 15 days of complete papers (para 31).</div>
+  </div>
+
+  <!-- 2 the clerk -->
+  <div class="layer" id="s-clerk" data-a="12.8" data-b="25">
+    <div class="cap" data-in="13.4" style="left: 140px; top: 300px; width: 760px">Today a clerk checks each paper against the others, <em>by eye.</em></div>
+    <div class="sub" data-in="17.6" style="left: 140px; top: 600px; width: 740px">No nominee on record. An account number one digit off. The wrong certificate uploaded.<br><b>Each one is another trip to the branch.</b></div>
+    <div class="doc fan" data-in="13.6" data-r="-7" style="left: 1010px; top: 170px; width: 470px"><img src="../cases/C01/01_claim_form.png"></div>
+    <div class="doc fan" data-in="14.0" data-r="5" style="left: 1330px; top: 130px; width: 470px"><img src="../cases/C01/02_death_certificate.png"></div>
+    <div class="doc fan" data-in="14.4" data-r="-3" style="left: 1060px; top: 560px; width: 460px"><img src="../cases/C01/03_passbook.png"></div>
+    <div class="doc fan" data-in="14.8" data-r="6" style="left: 1400px; top: 600px; width: 400px"><img src="../cases/C01/04_nominee_id.png"></div>
+    <div class="src ln" data-in="15.5">Synthetic sample documents, case C01. Every person, bank and number is invented.</div>
+  </div>
+
+  <!-- 3 title -->
+  <div class="layer center" id="s-title" data-a="24.8" data-b="32">
+    <div class="big ln" data-in="25.2" style="font-size: 120px">Paperwork on <em>autopilot</em></div>
+    <div class="mid ln" data-in="26.4" style="margin-top: 20px">A bank-claim check built on Patram 1.5</div>
+    <div class="note ln" data-in="27.4" style="margin-top: 40px">Patram Innovision Hackathon · Track 1 · BharatGen Playground, no code</div>
+  </div>
+
+  <!-- 4 workflow -->
+  <div class="layer" id="s-flow" data-a="31.8" data-b="56">
+    <div class="kick ln" data-in="32.0">The workflow · workflow/deceased-claim-final.json</div>
+    <div class="node ln" data-in="32.4" style="left: 140px; top: 330px; width: 250px"><h4>Claim packet</h4><p>one sheet: claim form, death certificate, passbook, ID</p></div>
+    <div class="arr" data-in="33.4" style="left: 400px; top: 420px; width: 70px"></div>
+    <div class="node patram ln" data-in="33.6" style="left: 485px; top: 300px; width: 330px"><h4>Patram 1.5 Extract</h4><p>reads the whole packet, returns 30 fields and judgements</p><span class="cost">5 credits per claim</span></div>
+    <div class="arr" data-in="38.6" style="left: 825px; top: 420px; width: 70px"></div>
+    <div class="node ln" data-in="38.8" style="left: 910px; top: 320px; width: 290px"><h4>14 code checks</h4><p>present, signed, numbers match, dates in order, names agree</p><span class="cost">free</span></div>
+    <div class="arr" data-in="44.4" style="left: 1210px; top: 420px; width: 60px"></div>
+    <div class="diamond ln" data-in="44.6" style="left: 1272px; top: 345px"><span>Route</span></div>
+    <div class="arr" data-in="45.6" style="left: 1420px; top: 400px; width: 120px; transform: rotate(-38deg)"></div>
+    <div class="arr" data-in="45.8" style="left: 1424px; top: 412px; width: 110px; transform: rotate(-12deg)"></div>
+    <div class="arr" data-in="46.0" style="left: 1424px; top: 428px; width: 110px; transform: rotate(12deg)"></div>
+    <div class="arr" data-in="46.2" style="left: 1420px; top: 440px; width: 120px; transform: rotate(38deg)"></div>
+    <div class="node out ln o-H" data-in="46.0" style="left: 1540px; top: 210px; width: 290px"><h4>Human review</h4></div>
+    <div class="node out ln o-Q" data-in="46.3" style="left: 1540px; top: 318px; width: 290px"><h4>Request document</h4></div>
+    <div class="node out ln o-R" data-in="46.6" style="left: 1540px; top: 426px; width: 290px"><h4>Reject</h4></div>
+    <div class="node out ln" data-in="46.9" style="left: 1540px; top: 534px; width: 290px"><h4>Rules decide</h4><p style="font-size: 19px">any failed check rejects, else approve</p></div>
+    <div class="arr" data-in="51.0" style="left: 1684px; top: 274px; width: 300px; transform: rotate(90deg); transform-origin: 0 50%; display: none"></div>
+    <div class="node ln" data-in="51.0" style="left: 1540px; top: 50px; width: 290px; padding: 14px 20px"><h4 style="font-size: 26px">Claims officer</h4><p style="font-size: 19px">review step, opens only on Human review</p></div>
+    <div class="cap" data-in="33.0" data-out="38.4" style="left: 140px; top: 700px; width: 1600px; font-size: 50px">One Patram step reads the whole claim packet.</div>
+    <div class="cap" data-in="38.8" data-out="44.2" style="left: 140px; top: 700px; width: 1600px; font-size: 50px">Fourteen code checks compare what it read. <em>They cost nothing.</em></div>
+    <div class="cap" data-in="44.6" data-out="50.6" style="left: 140px; top: 700px; width: 1600px; font-size: 50px">A computed Route sends each claim one of four ways.</div>
+    <div class="cap" data-in="51.0" style="left: 140px; top: 700px; width: 1600px; font-size: 50px">A claims officer sees only the claims that need a person.</div>
+  </div>
+
+  <!-- 5 judgements -->
+  <div class="layer" id="s-json" data-a="55.8" data-b="66">
+    <div class="cap" data-in="56.2" style="left: 140px; top: 150px; width: 1640px">Patram is asked for judgements, not only text.</div>
+    <div class="json" id="json"></div>
+    <div class="src ln" data-in="57">Field hints, word for word, from <code>workflow/deceased-claim-final.json</code></div>
+  </div>
+
+  <!-- 6 one sheet -->
+  <div class="layer" id="s-sheet" data-a="65.8" data-b="77">
+    <div class="cap" data-in="66.2" style="left: 140px; top: 300px; width: 700px">Patram's 32K context could not hold four full pages.</div>
+    <div class="cap" data-in="69.6" style="left: 140px; top: 540px; width: 700px; color: var(--accent)">So each packet becomes one sheet.</div>
+    <div class="sub" data-in="72.0" style="left: 140px; top: 760px; width: 720px">When a large sheet hit a server 502 twice, we re-ran it at 85% scale.</div>
+    <div id="tiles"></div>
+  </div>
+
+  <!-- 7 test set -->
+  <div class="layer" id="s-tests" data-a="76.8" data-b="89">
+    <div class="cap" data-in="77.2" style="left: 140px; top: 90px; width: 1640px">19 synthetic claims. <em>Expected outcome written first.</em></div>
+    <div id="grid"></div>
+    <div class="sub" data-in="80.5" style="left: 140px; top: 945px; width: 1640px">7 approve · 3 request a document · 6 reject · 3 human review. Committed in git (6d73037) before any run.</div>
+  </div>
+
+  <!-- 8 C01 -->
+  <div class="layer" id="s-c01" data-a="88.8" data-b="100">
+    <div class="frame ln" data-in="89.0" id="f-c01" style="left: 120px; top: 150px; width: 840px; height: 770px"><img src="../cases/C01/packet_sheet.png"></div>
+    <div class="cap" data-in="89.4" style="left: 1050px; top: 90px; width: 800px; font-size: 48px">C01 · a clean claim</div>
+    <div class="checks" id="checks"></div>
+    <div class="ln" data-in="97.0" style="position: absolute; left: 1050px; top: 960px"><span class="pill o-A" style="font-size: 36px">Approve</span></div>
+  </div>
+
+  <!-- 9 P09 -->
+  <div class="layer" id="s-p09" data-a="99.8" data-b="108.4">
+    <div class="frame ln" data-in="100" id="f-p09" style="left: 120px; top: 150px; width: 1000px; height: 780px"><img src="../cases/P09/packet_sheet.png"></div>
+    <div class="cap" data-in="100.4" style="left: 1200px; top: 200px; width: 620px; font-size: 50px">P09 · the form ticks "death certificate enclosed". <em>There is none.</em></div>
+    <div class="sub" data-in="103.0" style="left: 1200px; top: 560px; width: 600px">v2 believed the tick. Final rule for Patram: a tick saying enclosed does not count.</div>
+    <div class="ln" data-in="105.0" style="position: absolute; left: 1200px; top: 790px"><span class="pill o-Q" style="font-size: 34px">Request document</span></div>
+  </div>
+
+  <!-- 10 P11 -->
+  <div class="layer" id="s-p11" data-a="108.2" data-b="117.4">
+    <div class="frame ln" data-in="108.4" id="f-p11" style="left: 120px; top: 150px; width: 1000px; height: 780px"><img src="../cases/P11/packet_sheet.png"></div>
+    <div class="cap" data-in="108.8" style="left: 1200px; top: 180px; width: 620px; font-size: 50px">P11 · the son signs as nominee. <em>The nominee is his mother.</em></div>
+    <div class="sub" data-in="111.6" style="left: 1200px; top: 540px; width: 600px">Patram's own judgement said Kiran is Meena. A strict name check in code caught it, so that check stays.</div>
+    <div class="ln" data-in="114.0" style="position: absolute; left: 1200px; top: 800px"><span class="pill o-R" style="font-size: 34px">Reject</span></div>
+  </div>
+
+  <!-- 11 P16 -->
+  <div class="layer" id="s-p16" data-a="117.2" data-b="127">
+    <div class="frame ln" data-in="117.4" id="f-p16" style="left: 120px; top: 150px; width: 1000px; height: 780px"><img src="../cases/P16/packet_sheet.png"></div>
+    <div class="cap" data-in="117.8" style="left: 1200px; top: 200px; width: 620px; font-size: 50px">P16 · a birth certificate where the death certificate should be.</div>
+    <div class="sub" data-in="120.8" style="left: 1200px; top: 520px; width: 600px">Likely a mis-upload. No rule should guess; a person should call the family.</div>
+    <div class="ln" data-in="122.6" style="position: absolute; left: 1200px; top: 740px"><span class="pill o-H" style="font-size: 34px">Human review</span><div class="note" style="margin-top: 16px">The claims officer step opens.</div></div>
+  </div>
+
+  <!-- 12 results -->
+  <div class="layer" id="s-results" data-a="126.8" data-b="142">
+    <div class="cap" data-in="127.2" style="left: 140px; top: 120px; width: 1640px">v2 baseline: 14 of 19. <em>Final: 18 of 19.</em></div>
+    <div class="bars">
+      <div class="brow ln" data-in="128.0"><div class="lbl"><span>v2 baseline · exact outcome</span><b>14/19</b></div><div class="track"><div class="fill" data-in="128.4" data-w="73.7" style="background: #a59c88"></div></div></div>
+      <div class="brow ln" data-in="129.2"><div class="lbl"><span>Final · exact outcome</span><b>18/19</b></div><div class="track"><div class="fill" data-in="129.6" data-w="94.7" style="background: var(--good)"></div></div></div>
+      <div class="brow ln" data-in="132.4"><div class="lbl"><span>Clean claims wrongly rejected</span><b>2 → 0</b></div></div>
+    </div>
+    <table class="mx ln" data-in="133.6" id="mx"></table>
+    <div class="sub" data-in="135.6" style="left: 140px; top: 900px; width: 1640px">Per outcome, final run: approve 7/7 found (7 of 8 approvals right) · request 3/3 · reject 5/6 · human review 3/3.</div>
+  </div>
+
+  <!-- 13 the miss -->
+  <div class="layer" id="s-miss" data-a="141.8" data-b="156">
+    <div class="cap" data-in="142.2" style="left: 140px; top: 90px; width: 1640px">The miss, P15: Ramesh on the passbook, Rajesh on the death certificate.</div>
+    <div class="frame ln" data-in="143.0" id="z-a" style="left: 140px; top: 300px; width: 800px; height: 170px"><img src="../cases/P15/packet_sheet.png"></div>
+    <div class="note ln" data-in="143.0" style="position: absolute; left: 140px; top: 484px">Passbook</div>
+    <div class="frame ln" data-in="143.6" id="z-b" style="left: 980px; top: 300px; width: 800px; height: 170px"><img src="../cases/P15/packet_sheet.png"></div>
+    <div class="note ln" data-in="143.6" style="position: absolute; left: 980px; top: 484px">Death certificate</div>
+    <div class="cap" data-in="145.4" style="left: 140px; top: 560px; width: 1640px; font-size: 48px">Patram read both names correctly, then judged them the same person. <em>Approved.</em></div>
+    <div class="sub" data-in="149.0" style="left: 140px; top: 790px; width: 1640px">Next, not yet tested: look up the registration number on the Civil Registration System, or add a stricter first-name rule that still allows "S." and Laxmi/Lakshmi.</div>
+  </div>
+
+  <!-- 14 close -->
+  <div class="layer center" id="s-close" data-a="155.8" data-b="163">
+    <div class="big ln" data-in="156.2" style="font-size: 76px">Tell the family what is missing<br><em>on the first visit.</em></div>
+    <div class="note ln" data-in="158.0" style="margin-top: 50px">Workflow JSON · 19 cases with expected outcomes · results for both runs · write-up</div>
+    <div class="note ln" data-in="158.6" style="margin-top: 26px; font-size: 22px">All documents are synthetic. Original synthesized music. No voiceover. · Lokesh Basu</div>
+  </div>
+
+  <div class="vignette"></div>
+  <div class="grain"></div>
+</div>
+<script src="film.js"></script>
+</body>
+</html>

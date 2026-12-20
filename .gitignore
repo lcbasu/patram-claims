@@ -1,2 +1,11 @@
 node_modules/
 .DS_Store
+.env
+.env.*
+# abandoned per-page packets (did not fit the 32K context)
+cases/*/packet_small.pdf
+# film intermediates
+film/out/video*.mp4
+film/out/music.wav
+film/out/still-*.png
+film/out/render.log

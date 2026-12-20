@@ -1,57 +1,57 @@
-# Paperwork on autopilot: settling a deceased depositor's account
+# Paperwork on autopilot: a family's bank claim after a death
 
-**Patram Innovision Hackathon · Track 1 · Lokesh Basu · draft, results TODO**
+**Patram Innovision Hackathon · Track 1 · Lokesh Basu · 20 December 2026**
 
 ## The problem
 
-When an account holder dies, the family walks into the branch with a claim form, a death certificate, the passbook and an ID card. A clerk checks them by eye, often over several visits. RBI's 2025 Directions on deceased customers' claims (RBI/2025-26/82, in force from 31 March 2026) say the bank must settle within 15 calendar days of receiving complete papers, or pay interest at Bank Rate + 4% for the delay. The checks are simple, but there are many of them, and families make the same mistakes every time: a missing nomination, a mistyped account number, a blurred photo of the certificate. Each one costs a grieving family another trip.
+When someone dies, a family member has to claim the money in their bank account. RBI's 2025 Directions on deceased customers' claims (RBI/2025-26/82, para 9) keep the nominee route short: a signed claim form, the death certificate and the claimant's ID. The bank must settle within 15 days of complete papers, or pay interest for the delay (para 31, 33). The papers are few, but each one has to be checked against the others, by eye, at a branch. The same mistakes come back every time: no nominee on record, an account number one digit off, a certificate with no registration number, the wrong file uploaded. Each costs the family another visit.
 
-## What the workflow does
+## The workflow (`workflow/deceased-claim-final.json`)
 
-A Patram 1.5 Playground workflow (no code) takes the packet: claim form, death certificate, passbook or statement, nominee ID, and the legal heir certificate and indemnity bond when there is no nominee. It reads every page, including Hindi, Marathi and Kannada labels, and returns one of four outcomes with a one-line reason the branch can send to the family:
+| Step | What it does | Cost |
+|---|---|---|
+| Patram 1.5 Extract | Reads the whole claim packet as one sheet and returns 30 fields: names, dates, account numbers, registration number, nominee, joint holder, plus judgements (is a death certificate actually there, is it readable, is this a different certificate, are these names one person) | 5 credits per claim |
+| 14 Check rules | Documents present, form signed, account numbers equal, claim dated after the death, registration number present, names consistent, ID is the claimant's, claimant is the nominee (strict name match) | free |
+| Route (computed) | HUMAN REVIEW (wrong or unreadable document), REQUEST DOCUMENT (something required is missing), REJECT (joint holder alive, claimant not the nominee), else RULES DECIDE | free |
+| Claims officer | A Review step that opens only when Route is HUMAN REVIEW | free |
 
-| Outcome | When |
-|---|---|
-| Approve | Everything agrees and is complete |
-| Request missing document | Something required is absent, e.g. no nominee on record and no legal heir certificate |
-| Reject / mismatch | Documents contradict: account number, names, nominee, dates, unregistered certificate, joint holder still alive |
-| Human review | A page is unreadable or is the wrong document |
+On RULES DECIDE, any failed check rejects; otherwise the claim is approved. Flags are shown to the officer but do not block. This outcome rule was written down before the final run (`results/outcome-rule.md`).
 
-The 11 rules, with sources, are in `docs/rules.html`. Three of them are traps a careless system falls into and a careful clerk does not:
+## The test set
 
-- **Big nominee claims need no succession certificate.** RBI para 9 forbids asking for one whatever the amount (case C05, Rs 18.47 lakh).
-- **Indian dates are DD-MM.** Death "12-08-2026" and claim "10-09-2026" are in order (C04). Read the US way, the claim would predate the death.
-- **A nominee cannot claim while a joint holder is alive.** The survivor gets the money (P18).
+19 synthetic packets, every page marked SYNTHETIC SAMPLE, with invented people, banks and numbers, and labels in Marathi, Hindi or Kannada beside English. The expected outcome of each was committed in git (`6d73037`) before any run: 7 approve, 3 request document, 6 reject, 3 human review. The clean cases include the things a careful clerk accepts and a careless system rejects: "S. KUMAR PATIL" for Suresh Kumar Patil, "Laxmi" for "Lakshmi", day-first dates that would look impossible read the US way, a Rs 18.47 lakh nominee claim with no succession certificate (para 9 forbids asking for one), a tilted phone photo of a passbook. The problem cases: no nominee, death certificate missing but ticked "enclosed", unsigned form, son claiming when the wife is the nominee, account number one digit off, claim dated before the death, no registration number, Ramesh on the passbook but Rajesh on the death certificate, a birth certificate in place of the death certificate, a blurred certificate, a rotated ID photo, and a joint account whose second holder is alive.
 
-## How we tested it
+## Results (`results/results-table.html`)
 
-We wrote 19 synthetic cases and fixed each expected outcome in `cases.csv` before the first run (git commit `6d73037`). Every person, bank, council and number is invented, and every page carries a SYNTHETIC SAMPLE mark. No real Aadhaar, PAN, bank or medical record was used.
+| | v2 baseline | Final |
+|---|---|---|
+| Exact expected outcome | 14/19 | **18/19** |
+| Clean claims wrongly rejected | 2/7 | **0/7** |
+| Clean claims not approved | 3/7 | **0/7** |
+| Problem claims stopped | 11/12 | **11/12** |
 
-- 7 clean cases that must be approved, including the name variants a clerk accepts: "S. KUMAR PATIL" against "Suresh Kumar Patil", and "Laxmi" against "Lakshmi". One clean passbook is a tilted phone photo.
-- 12 problem cases: missing death certificate, unsigned form, no nominee, nominee mismatch, account number one digit off, claim dated before the death, certificate with no registration number, a different given name (Ramesh vs Rajesh), a birth certificate uploaded in place of the death certificate, a blurred low-resolution scan, a rotated and blurred ID photo, and a joint account with a surviving holder.
+Final run, per outcome (precision / recall): approve 7/8 / 7/7, request document 3/3 / 3/3, reject 5/5 / 5/6, human review 3/3 / 3/3.
 
-## Results
+**What changed from v2 to final, and why.** Each change answers a failure seen in v2; the final run used the same 19 packets and expected outcomes.
 
-TODO: fill in after the runs.
+- *Names.* v2 used the Playground's fuzzy name match. It scored Laxmi/Lakshmi 67% and failed it, yet passed Rajesh/Ramesh. Final asks Patram whether the names on all documents are one person, with initials and spellings allowed. C06 fixed.
+- *ID name.* v2 read only the first name off the ID ("Shobha"). Final asks for the full name and whether the ID is the claimant's. C02 and C06 fixed.
+- *A ticked box is not a document.* In P09 the claim form ticks "death certificate enclosed" and v2 believed it. Final: "a tick saying enclosed does not count". Readability is now judged only when the document is present, so a missing certificate is a request, not a human review.
+- *A guard we kept.* On P11 Patram's own judgement said claimant Kiran Vijay Rao is the registered nominee Meena Vijay Rao. The strict name-match check caught it, so that check stays in code.
 
-| Metric | Value |
-|---|---|
-| Cases correct (outcome) | TODO / 19 |
-| Clean cases wrongly flagged (false alarms) | TODO / 7 |
-| Problem cases caught (any non-approve) | TODO / 12 |
-| Problem cases with the exact expected outcome | TODO / 12 |
-| Reasons that name the right document or field | TODO / 19 |
-| Median time per packet | TODO s |
+**The miss: P15.** Patram read "Ramesh Annappa Gowda" on the passbook and "Rajesh Annappa Gowda" on the death certificate correctly, then judged them the same person, and the claim was approved. Same father's name and surname, one letter apart: it could be a brother's certificate. Two fixes we would test next, neither tested yet: look up the registration number on the Civil Registration System and compare the registered name, or a stricter first-name check in code that still allows an initial (S.) and known transliterations (Laxmi/Lakshmi), since a plain string match would break C03 and C06.
 
-Per-case table: TODO (`results.csv`: case, expected, got, reason given, correct?).
+## Use of Patram 1.5, and the limits we worked around
 
-What it got wrong and why: TODO, with the specific case IDs. Do not tune the rules after seeing results; any change gets a new version and a re-run of all 19.
-
-## Use of Patram 1.5
-
-TODO: which Playground blocks were used (document reading, field extraction, comparison, decision), how the Indic labels were handled, and one screenshot of the workflow graph. Workflow JSON: `workflow/patram-claims.json` (TODO).
+- **One read per claim.** All the extraction and every judgement come from one Extract step, so a claim costs 5 credits whatever its size; the 14 checks and the review are free.
+- **Judgement, not just OCR.** Fields like "is an actual death certificate shown", "is it too blurred to read", "is a different certificate in its place" make Patram say when it cannot vouch for a page; those route to a person instead of a guess.
+- **32K context.** Four full-page documents did not fit, so each packet is one sheet with the documents tiled in two columns (`cases/*/packet_sheet.png`).
+- **Intermittent 502s on large sheets.** We retried; when a sheet failed twice we re-ran it at 85% scale (P08 in the final run; `packet_run.pdf`).
 
 ## Impact and limits
 
-- A branch could screen packets at the counter and tell the family on the first visit what is missing, instead of on the third.
-- Limits: synthetic data only; one intended problem per case; the rules cover the nominee and simplified no-nominee routes, not Wills or court disputes (RBI para 11). Labels in Marathi, Hindi and Kannada were not checked by a native speaker. TODO: note any failure pattern from the results.
+A branch could screen a packet at the counter and tell the family on the first visit what is missing or wrong. The 15-day clock only starts once papers are complete, so catching a missing document early is time the family gets back. Limits: 19 synthetic cases, one intended problem per case; the nominee and simplified no-nominee routes only, not Wills or disputes; the Indian-language labels were not checked by a native speaker; the real steps (CRS lookup, core-banking nomination record, payout) are listed in the workflow but not built.
+
+## Reproduce
+
+Import `workflow/deceased-claim-final.json` in the Playground, upload `cases/<id>/packet_sheet.png` (or `packet_run.pdf`, the 85% copy, if the server returns 502), and compare the Route and checks with `results/run-final.csv` using the rule in `results/outcome-rule.md`. Expected outcomes and reasons: `cases.csv`; rules and sources: `docs/rules.html`. Video: captions only, original synthesized music, no voiceover.
