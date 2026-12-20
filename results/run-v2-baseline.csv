@@ -1,0 +1,20 @@
+case_id,expected,playground_decision,derived_outcome,correct,note
+C01,APPROVE,Passes every check (15/0/0),APPROVE,yes,
+C02,APPROVE,Does not pass (14/0/1),REJECT,no,ID name read as first name only (Shobha vs Shobha Basavaraj Hiremath 70%)
+C03,APPROVE,Passes every check (15/0/0),APPROVE,yes,initial S. KUMAR PATIL accepted
+C04,APPROVE,Passes every check (15/0/0),APPROVE,yes,day-first dates read correctly
+C05,APPROVE,Passes every check (15/0/0),APPROVE,yes,no succession certificate demanded (run at 85% scale after 2 server 502s)
+C06,APPROVE,Does not pass (12/0/3),REJECT,no,Laxmi vs Lakshmi scored 67% (fail); ID first name only
+C07,APPROVE,Marked for human review (14/1/0),HUMAN REVIEW,no,no nominee + heir papers; nominee rule flagged empty nominee
+P08,REQUEST DOCUMENT,decision=REQUEST DOCUMENT,REQUEST DOCUMENT,yes,
+P09,REQUEST DOCUMENT,Does not pass (14/0/1) reg no missing,REJECT,no,death certificate absent but marked present (claim form ticks enclosed)
+P10,REQUEST DOCUMENT,decision=REQUEST DOCUMENT (claim form unsigned),REQUEST DOCUMENT,yes,
+P11,REJECT,Does not pass: claimant != nominee (67%),REJECT,yes,
+P12,REJECT,Does not pass: account 004512009368 != 004512009364,REJECT,yes,
+P13,REJECT,Does not pass: claim 15/10/2026 not after death 20/10/2026,REJECT,yes,
+P14,REJECT,Does not pass: registration number missing,REJECT,yes,
+P15,REJECT,Passes every check (15/0/0),APPROVE,no,Rajesh vs Ramesh judged similar by fuzzy match
+P16,HUMAN REVIEW,decision=HUMAN REVIEW -> Claims officer,HUMAN REVIEW,yes,birth certificate instead of death certificate
+P17,HUMAN REVIEW,decision=HUMAN REVIEW -> Claims officer,HUMAN REVIEW,yes,blurred death certificate
+P18,REJECT,decision=REJECT (joint holder alive),REJECT,yes,run at 75% scale after server 502s
+P19,HUMAN REVIEW,decision=HUMAN REVIEW -> Claims officer,HUMAN REVIEW,yes,rotated blurred ID
