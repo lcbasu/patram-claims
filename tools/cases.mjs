@@ -100,7 +100,7 @@ export const CASES = [
     death: { name: 'Shankar Bhiku Kamble', date: '03/05/2026', regNo: 'D-2026-27-0411-061209', regDate: '06/05/2026', issue: '08/05/2026', age: 68, sex: 'Male', rel: 'Bhiku Kamble (father)' },
     claim: { claimant: 'Ashok Shankar Kamble', rel: 'Son (sole legal heir)', date: '17/06/2026', acct: '004520011239', deceased: 'Shankar Bhiku Kamble', signed: true, noNominee: true },
     id_: { kind: 'pan', name: 'ASHOK SHANKAR KAMBLE', father: 'SHANKAR BHIKU KAMBLE', dob: '30/03/1984', no: 'SPCPK1937A' },
-    heir: { no: 'LHC/HVL/2026/1184', date: '09/06/2026', heirs: [['Ashok Shankar Kamble', 'Son', 41]], note: 'Spouse Smt. Kusum Shankar Kamble predeceased (d. 2019).' },
+    heir: { no: 'LHC/PNC/2026/1184', date: '09/06/2026', heirs: [['Ashok Shankar Kamble', 'Son', 41]], note: 'Spouse Smt. Kusum Shankar Kamble predeceased (d. 2019).' },
     indemnity: true,
     layout: { claim: 'printed', pb: 'passbook', death: 'form6', id: 'pan' },
     desc: 'No nominee recorded, but balance Rs 1.86 lakh is under the co-operative bank threshold (Rs 5 lakh) and the claimant attached a Tahsildar legal heir certificate (sole heir) and an indemnity bond.',
@@ -129,7 +129,7 @@ export const CASES = [
     expected: 'REQUEST_MISSING', reason: 'Death certificate is mandatory (RBI 2025 para 9) and absent despite the tick on the form. Request it.',
   },
   {
-    id: 'P10', bank: 'vindhya', branch: 'Napier Town, Jabalpur', reg: 'indore',
+    id: 'P10', bank: 'vindhya', branch: 'Vijay Nagar, Indore', reg: 'indore',
     acct: '502100912270', acctType: 'Savings', holder: 'Harish Chandra Mishra', holderPb: 'HARISH CHANDRA MISHRA',
     nominee: 'Usha Mishra', nomRel: 'Wife', balance: '76,118.00',
     death: { name: 'Harish Chandra Mishra', date: '01/11/2026', regNo: 'MP-IND-2026-D-0410956', regDate: '04/11/2026', issue: '06/11/2026', age: 69, sex: 'Male', rel: 'Ramchandra Mishra (father)' },

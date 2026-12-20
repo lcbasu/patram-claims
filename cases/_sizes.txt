@@ -1,0 +1,7 @@
+   186 KB  cases/C07/01_claim_form.png
+   139 KB  cases/C07/02_death_certificate.png
+   145 KB  cases/C07/03_passbook.png
+   188 KB  cases/C07/04_nominee_id.png
+   142 KB  cases/C07/05_legal_heir_certificate.png
+   157 KB  cases/C07/06_indemnity_bond.png
+   501 KB  cases/C07/packet.pdf
