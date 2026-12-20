@@ -1,0 +1,2 @@
+Outcome rule (fixed before the final run, applied to every case): the workflow's Route value decides when it is HUMAN REVIEW, REQUEST DOCUMENT or REJECT. When Route is RULES DECIDE, any failed check => REJECT; otherwise APPROVE (flags are shown to the claims officer but do not block).
+Packets: one sheet per case (documents tiled 2 columns) because the Playground's 32K context could not hold 4 separate full pages. 100% scale; 85% when the server returned 502 twice.

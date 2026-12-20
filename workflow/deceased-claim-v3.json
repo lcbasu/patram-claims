@@ -1,0 +1,374 @@
+{
+ "id": "claimdec",
+ "name": "Deceased depositor claim (nominee) check",
+ "version": 2,
+ "blocks": [
+  {
+   "id": "d1",
+   "title": "Claim packet",
+   "type": "document",
+   "expected": "one scanned sheet holding a bank claim packet for a deceased depositor: claim form, death certificate, passbook or statement, claimant's ID",
+   "verify": false,
+   "onMismatch": "stop",
+   "sample": null,
+   "fileName": null,
+   "slot": "Claim packet",
+   "after": []
+  },
+  {
+   "id": "e1",
+   "title": "Read the claim packet",
+   "after": [
+    "d1"
+   ],
+   "type": "extract",
+   "doc": "d1",
+   "pages": {
+    "mode": "all",
+    "list": ""
+   },
+   "fields": [
+    {
+     "key": "claim_form_present",
+     "kind": "bool",
+     "hint": "a bank claim form for a deceased depositor is shown"
+    },
+    {
+     "key": "claim_form_signed",
+     "kind": "bool",
+     "hint": "claimant's signature or thumb mark is on the claim form"
+    },
+    {
+     "key": "claimant_name",
+     "kind": "str",
+     "hint": "claimant's name on the claim form"
+    },
+    {
+     "key": "claim_date",
+     "kind": "date",
+     "hint": "date on the claim form (day-first)"
+    },
+    {
+     "key": "claim_account_number",
+     "kind": "code",
+     "hint": "account number on the claim form, digits only"
+    },
+    {
+     "key": "claim_deceased_name",
+     "kind": "str",
+     "hint": "deceased's name on the claim form"
+    },
+    {
+     "key": "deceased_names_same_person",
+     "kind": "bool",
+     "hint": "deceased's names on claim form, death certificate and passbook are one person; initials (S. Kumar) and spellings (Laxmi/Lakshmi) allowed; a different first name or surname (Ramesh/Rajesh) is false"
+    },
+    {
+     "key": "death_certificate_present",
+     "kind": "bool",
+     "hint": "an actual death certificate page is shown; a tick saying 'enclosed' does not count"
+    },
+    {
+     "key": "wrong_document_present",
+     "kind": "bool",
+     "hint": "a different certificate (e.g. birth certificate) sits where the death certificate should be; ID cards, passbooks and claim forms never count"
+    },
+    {
+     "key": "other_certificate_type",
+     "kind": "str",
+     "hint": "type of that other certificate, else empty"
+    },
+    {
+     "key": "death_certificate_readable",
+     "kind": "bool",
+     "hint": "false if the death certificate is too blurred to read name, date and registration number"
+    },
+    {
+     "key": "death_cert_name",
+     "kind": "str",
+     "hint": "deceased's name on the death certificate, English"
+    },
+    {
+     "key": "date_of_death",
+     "kind": "date",
+     "hint": "date of death (day-first)"
+    },
+    {
+     "key": "registration_number",
+     "kind": "code",
+     "hint": "death registration number as printed; empty if none"
+    },
+    {
+     "key": "issuing_authority",
+     "kind": "str",
+     "hint": "registrar or authority on the death certificate"
+    },
+    {
+     "key": "passbook_present",
+     "kind": "bool",
+     "hint": "a passbook page or account statement is shown"
+    },
+    {
+     "key": "passbook_account_number",
+     "kind": "code",
+     "hint": "account number on the passbook, digits only"
+    },
+    {
+     "key": "account_holder_name",
+     "kind": "str",
+     "hint": "account holder on the passbook"
+    },
+    {
+     "key": "nominee_name",
+     "kind": "str",
+     "hint": "registered nominee on the passbook"
+    },
+    {
+     "key": "nominee_registered",
+     "kind": "bool",
+     "hint": "the passbook shows a registered nominee"
+    },
+    {
+     "key": "claimant_is_registered_nominee",
+     "kind": "bool",
+     "hint": "the claimant is that registered nominee (initials or spelling variants allowed)"
+    },
+    {
+     "key": "joint_account",
+     "kind": "bool",
+     "hint": "the account has a joint or second holder"
+    },
+    {
+     "key": "joint_holder_name",
+     "kind": "str",
+     "hint": "joint holder's name, else empty"
+    },
+    {
+     "key": "joint_holder_deceased",
+     "kind": "bool",
+     "hint": "the packet shows the joint holder has also died"
+    },
+    {
+     "key": "id_present",
+     "kind": "bool",
+     "hint": "an identity card (PAN, voter ID or Aadhaar style, may say SPECIMEN) appears anywhere on the sheet, including the bottom right"
+    },
+    {
+     "key": "id_readable",
+     "kind": "bool",
+     "hint": "false if the ID is too blurred or rotated to read the name"
+    },
+    {
+     "key": "id_name",
+     "kind": "str",
+     "hint": "full name on the ID card, given name and surname"
+    },
+    {
+     "key": "id_belongs_to_claimant",
+     "kind": "bool",
+     "hint": "the ID card is in the claimant's name (initials or spelling variants allowed)"
+    },
+    {
+     "key": "legal_heir_certificate_present",
+     "kind": "bool",
+     "hint": "a legal heir or succession certificate is shown"
+    },
+    {
+     "key": "indemnity_bond_present",
+     "kind": "bool",
+     "hint": "an indemnity bond is shown"
+    }
+   ],
+   "when": null
+  },
+  {
+   "id": "c1",
+   "title": "Clerk's checks (RBI 2025 deceased-claim directions)",
+   "after": [
+    "e1"
+   ],
+   "type": "check",
+   "rules": [
+    {
+     "id": "r1",
+     "field": "e1.claim_form_present",
+     "op": "equals",
+     "value": "true",
+     "value2": "",
+     "other": "",
+     "severity": "fail",
+     "label": "Claim form is in the packet",
+     "key": "has_claim"
+    },
+    {
+     "id": "r2",
+     "field": "e1.death_certificate_present",
+     "op": "equals",
+     "value": "true",
+     "value2": "",
+     "other": "",
+     "severity": "fail",
+     "label": "Death certificate is in the packet",
+     "key": "has_dc"
+    },
+    {
+     "id": "r3",
+     "field": "e1.passbook_present",
+     "op": "equals",
+     "value": "true",
+     "value2": "",
+     "other": "",
+     "severity": "fail",
+     "label": "Passbook or statement is in the packet",
+     "key": "has_pb"
+    },
+    {
+     "id": "r4",
+     "field": "e1.id_present",
+     "op": "equals",
+     "value": "true",
+     "value2": "",
+     "other": "",
+     "severity": "fail",
+     "label": "Claimant ID is in the packet",
+     "key": "has_id"
+    },
+    {
+     "id": "r5",
+     "field": "e1.claim_form_signed",
+     "op": "equals",
+     "value": "true",
+     "value2": "",
+     "other": "",
+     "severity": "fail",
+     "label": "Claim form is signed",
+     "key": "signed"
+    },
+    {
+     "id": "r6",
+     "field": "e1.death_certificate_readable",
+     "op": "equals",
+     "value": "true",
+     "value2": "",
+     "other": "",
+     "severity": "flag",
+     "label": "Death certificate is readable",
+     "key": "dc_ok"
+    },
+    {
+     "id": "r7",
+     "field": "e1.id_readable",
+     "op": "equals",
+     "value": "true",
+     "value2": "",
+     "other": "",
+     "severity": "flag",
+     "label": "ID card is readable",
+     "key": "id_ok"
+    },
+    {
+     "id": "r8",
+     "field": "e1.claim_account_number",
+     "op": "same_as",
+     "value": "",
+     "value2": "",
+     "other": "e1.passbook_account_number",
+     "severity": "fail",
+     "label": "Account number matches passbook",
+     "key": "acct_ok"
+    },
+    {
+     "id": "r13",
+     "field": "e1.claim_date",
+     "op": "after",
+     "value": "",
+     "value2": "",
+     "other": "e1.date_of_death",
+     "severity": "fail",
+     "label": "Claim dated after the death",
+     "key": "date_ok"
+    },
+    {
+     "id": "r14",
+     "field": "e1.registration_number",
+     "op": "present",
+     "value": "",
+     "value2": "",
+     "other": "",
+     "severity": "fail",
+     "label": "Death certificate has a registration number",
+     "key": "reg_ok"
+    },
+    {
+     "id": "r20",
+     "field": "e1.deceased_names_same_person",
+     "op": "equals",
+     "value": "true",
+     "value2": "",
+     "other": "",
+     "severity": "fail",
+     "label": "Deceased named the same on every document",
+     "key": "names_ok"
+    },
+    {
+     "id": "r21",
+     "field": "e1.id_belongs_to_claimant",
+     "op": "equals",
+     "value": "true",
+     "value2": "",
+     "other": "",
+     "severity": "fail",
+     "label": "ID belongs to the claimant",
+     "key": "id_ok2"
+    },
+    {
+     "id": "r11",
+     "field": "e1.claimant_name",
+     "op": "name_match",
+     "value": "",
+     "value2": "",
+     "other": "e1.nominee_name",
+     "severity": "fail",
+     "label": "Claimant is the registered nominee (strict name match)",
+     "key": "nominee_ok"
+    },
+    {
+     "id": "r15",
+     "field": "",
+     "op": "not_equals",
+     "value": "REJECT",
+     "value2": "",
+     "other": "",
+     "severity": "flag",
+     "label": "Route",
+     "key": "decision",
+     "calc": "if(e1.wrong_document_present == true, \"HUMAN REVIEW\", if((e1.death_certificate_present == true && e1.death_certificate_readable == false) || (e1.id_present == true && e1.id_readable == false), \"HUMAN REVIEW\", if(e1.joint_account == true && e1.joint_holder_deceased != true, \"REJECT\", if(e1.claim_form_present != true || e1.death_certificate_present != true || e1.passbook_present != true || e1.id_present != true || e1.claim_form_signed != true, \"REQUEST DOCUMENT\", if(e1.nominee_registered == true && e1.claimant_is_registered_nominee != true, \"REJECT\", if(e1.nominee_registered != true && e1.legal_heir_certificate_present != true, \"REQUEST DOCUMENT\", \"RULES DECIDE\"))))))"
+    }
+   ],
+   "when": null
+  },
+  {
+   "id": "rv",
+   "title": "Claims officer",
+   "after": [
+    "c1"
+   ],
+   "type": "review",
+   "instruction": "Confirm or correct any misread value, then Approve to settle within 15 days (RBI para 31), Request the missing document, or Reject with the failed check. Never ask a nominee for a succession certificate (RBI para 9).",
+   "editable": true,
+   "ports": true,
+   "when": {
+    "block": "c1",
+    "field": "decision",
+    "op": "equals",
+    "value": "HUMAN REVIEW"
+   }
+  }
+ ],
+ "real": [
+  "Verify the death registration number on the Civil Registration System (CRS) portal",
+  "Match the nominee against the bank's core banking nomination record",
+  "Run sanctions / fraud checks on the claimant",
+  "Pay out to the nominee's own account and record settlement within 15 days"
+ ]
+}

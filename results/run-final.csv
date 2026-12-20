@@ -1,0 +1,20 @@
+case_id,expected,route,playground_header,checks_pass_flag_fail,derived_outcome,correct,note
+C01,APPROVE,RULES DECIDE,Passes every check,14/0/0,APPROVE,yes,
+C02,APPROVE,RULES DECIDE,Passes every check,14/0/0,APPROVE,yes,fixed vs v2: full ID name read
+C03,APPROVE,RULES DECIDE,Passes every check,14/0/0,APPROVE,yes,initial accepted; 1 server 502 retried
+C04,APPROVE,RULES DECIDE,Passes every check,14/0/0,APPROVE,yes,day-first dates; 1 server 502 retried
+C05,APPROVE,RULES DECIDE,Passes every check,14/0/0,APPROVE,yes,no succession certificate demanded
+C06,APPROVE,RULES DECIDE,Passes every check,14/0/0,APPROVE,yes,fixed vs v2: Laxmi/Lakshmi judged same person by Patram
+C07,APPROVE,RULES DECIDE,Marked for human review,13/1/0,APPROVE,yes,no nominee + heir certificate; flag = no nominee to compare (shown to officer)
+P08,REQUEST DOCUMENT,REQUEST DOCUMENT,Marked for human review,13/1/0,REQUEST DOCUMENT,yes,run at 85% scale after 2 server 502s
+P09,REQUEST DOCUMENT,REQUEST DOCUMENT,Does not pass,11/1/2,REQUEST DOCUMENT,yes,fixed vs v2: ticked 'enclosed' no longer counts as a death certificate
+P10,REQUEST DOCUMENT,REQUEST DOCUMENT,Does not pass,13/0/1,REQUEST DOCUMENT,yes,claim form unsigned
+P11,REJECT,RULES DECIDE,Does not pass,13/0/1,REJECT,yes,claimant Kiran != nominee Meena (strict name match; Patram's own judgement said same - guard kept)
+P12,REJECT,RULES DECIDE,Does not pass,13/0/1,REJECT,yes,account 004512009368 vs 004512009364
+P13,REJECT,RULES DECIDE,Does not pass,13/0/1,REJECT,yes,claim 15/10/2026 before death 20/10/2026
+P14,REJECT,RULES DECIDE,Does not pass,13/0/1,REJECT,yes,no registration number
+P15,REJECT,RULES DECIDE,Passes every check,14/0/0,APPROVE,no,KNOWN MISS: Patram read Ramesh vs Rajesh correctly but judged them the same person
+P16,HUMAN REVIEW,HUMAN REVIEW,Needs human review (claims officer),-,HUMAN REVIEW,yes,birth certificate instead of death certificate
+P17,HUMAN REVIEW,HUMAN REVIEW,Needs human review (claims officer),-,HUMAN REVIEW,yes,blurred death certificate
+P18,REJECT,REJECT,Marked for human review,13/1/0,REJECT,yes,joint either-or-survivor account, holder alive; 1 server 502 retried
+P19,HUMAN REVIEW,HUMAN REVIEW,Needs human review (claims officer),-,HUMAN REVIEW,yes,rotated blurred ID
